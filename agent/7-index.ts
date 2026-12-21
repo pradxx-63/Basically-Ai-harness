@@ -1,11 +1,9 @@
-import { createTools } from "./1-tools.js";
-import { createContext } from "./3-context.js";
-import { runLoop } from "./5-loop.js";
-import { BrowserSession } from "./browser.js";
+import { runAgent } from "./6-harness.js";
 
-// try a shitty model
-const MODEL = "openai/gpt-3.5-turbo-0613";
+// AI model
+const MODEL = "openai/gpt-4o-mini";
 
+// Task for the AI agent
 const TASK = `
 Upvote a story on Hacker News.
 
@@ -13,23 +11,22 @@ Go to https://news.ycombinator.com.
 Call browser_get_stories to see ranked stories with their IDs and voted status.
 Find the highest-ranked story where alreadyVoted is false.
 Click its upvote arrow using the exact selector: a[id="up_STORYID"] (replace STORYID with the actual id).
+
+After clicking, call browser_get_stories again.
+Verify that the same story has alreadyVoted set to true.
+Only report success if this verification passes.
 `.trim();
 
 console.log(`Model: ${MODEL}`);
-console.log(`Task:  upvote on Hacker News\n`);
-
-const session = new BrowserSession();
+console.log(`Task: upvote on Hacker News\n`);
 
 try {
-  await session.open();
-
-  const tools = createTools(session);
-  const messages = createContext(TASK);
-  const result = await runLoop(MODEL, messages, tools);
+  const result = await runAgent(MODEL, TASK);
 
   console.log(`\nAnswer: ${result.answer}`);
   console.log(`Stopped by: ${result.stoppedBy}`);
   console.log(`Iterations: ${result.iterations}`);
-} finally {
-  await session.close();
+} catch (error) {
+  console.error("Agent failed:", error);
+  process.exitCode = 1;
 }

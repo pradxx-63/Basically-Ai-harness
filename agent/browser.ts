@@ -6,7 +6,7 @@ export class BrowserSession {
   private page: Page | null = null;
 
   async open(): Promise<void> {
-    this.browser = await chromium.launch({ headless: false });
+    this.browser = await chromium.launch({ headless: true });
     const context = await this.browser.newContext();
     this.page = await context.newPage();
   }

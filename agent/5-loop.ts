@@ -1,6 +1,7 @@
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { client } from "./2-model.js";
 import type { ToolRegistry } from "./1-tools.js";
+import { MAX_ITERATIONS } from "./4-guardrails.js";
 
 const MAX_CONTEXT_MESSAGES = 20;
 
@@ -36,6 +37,15 @@ export async function runLoop(
 
   while (true) {
     const iterationIndex = trace.length + 1;
+
+    if (iterationIndex > MAX_ITERATIONS) {
+      return {
+        answer: "Stopped because the maximum iteration limit was reached.",
+        iterations: trace.length,
+        trace,
+        stoppedBy: "guardrail",
+      };
+    }
 
     // ── Model call ────────────────────────────
     process.stdout.write(`[iter ${iterationIndex}] calling model... `);
