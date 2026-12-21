@@ -1,3 +1,4 @@
+
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -5,7 +6,8 @@
     "moduleResolution": "bundler",
     "strict": true,
     "outDir": "dist",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["node"]
   },
   "include": ["agent/**/*.ts", "eval/**/*.ts"]
 }

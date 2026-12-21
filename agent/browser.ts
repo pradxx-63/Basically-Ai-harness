@@ -43,18 +43,44 @@ export class BrowserSession {
 
   // Returns a structured list of HN front-page stories so the agent can
   // correlate story IDs, titles, ranks, and voted status precisely.
-  async getStories(): Promise<string> {
-    const stories = await this.page!.evaluate(() => {
-      return Array.from(document.querySelectorAll(".athing")).map((row, i) => {
-        const id = row.id;
-        const title = row.querySelector(".titleline a")?.textContent?.trim() ?? "(no title)";
-        const upvoteEl = document.querySelector(`#up_${id}`);
-        const alreadyVoted = upvoteEl?.classList.contains("nosee") ?? true;
-        return { rank: i + 1, id, title, alreadyVoted };
-      });
-    });
-    return JSON.stringify(stories, null, 2);
+
+async getStories(): Promise<string> {
+  const response = await fetch(
+    "https://hacker-news.firebaseio.com/v0/topstories.json"
+  );
+
+  if (!response.ok) {
+    throw new Error(`Hacker News API error: ${response.status}`);
   }
+
+  const storyIds: number[] = await response.json();
+
+  const stories = await Promise.all(
+    storyIds.slice(0, 3).map(async (id, index) => {
+      const storyResponse = await fetch(
+        `https://hacker-news.firebaseio.com/v0/item/${id}.json`
+      );
+
+      if (!storyResponse.ok) {
+        throw new Error(`Failed to retrieve story ${id}`);
+      }
+
+      const story = await storyResponse.json();
+
+      return {
+        rank: index + 1,
+        id: story.id,
+        title: story.title ?? "Untitled",
+        url: story.url ?? "",
+        score: story.score ?? 0,
+        by: story.by ?? "Unknown",
+      };
+    })
+  );
+
+  return JSON.stringify(stories, null, 2);
+}
+
 
   async hasClass(selector: string, className: string): Promise<string> {
     const el = this.page!.locator(selector).first();

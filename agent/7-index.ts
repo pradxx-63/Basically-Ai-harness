@@ -1,24 +1,27 @@
+
 import { runAgent } from "./6-harness.js";
 
 // AI model
 const MODEL = "openai/gpt-4o-mini";
 
-// Task for the AI agent
+// Read-only task for the AI agent
+
 const TASK = `
-Upvote a story on Hacker News.
+Retrieve the top 3 stories from Hacker News using browser_get_stories.
 
-Go to https://news.ycombinator.com.
-Call browser_get_stories to see ranked stories with their IDs and voted status.
-Find the highest-ranked story where alreadyVoted is false.
-Click its upvote arrow using the exact selector: a[id="up_STORYID"] (replace STORYID with the actual id).
+For each story:
+1. Display its rank and title.
+2. Include its URL.
+3. Explain what the headline is about in one or two sentences.
+4. Do not invent facts or claim to have read the full article.
 
-After clicking, call browser_get_stories again.
-Verify that the same story has alreadyVoted set to true.
-Only report success if this verification passes.
+Finish with a short overall summary.
+Do not click, upvote, or modify anything.
 `.trim();
 
+
 console.log(`Model: ${MODEL}`);
-console.log(`Task: upvote on Hacker News\n`);
+console.log(`Task: summarize the top 3 Hacker News stories\n`);
 
 try {
   const result = await runAgent(MODEL, TASK);
